@@ -1,0 +1,68 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "9weWTmh2zlWGKem7PKJya"
+uri = "file://artifacts/bookstore/public/hero.png"
+type = "image"
+title = "Bookstore Hero Background"
+
+[[generated]]
+id = "D6IYrEu23bnJQnyte4o7n"
+uri = "file://artifacts/bookstore/public/covers/midnight-cartographer.png"
+type = "image"
+title = "midnight-cartographer"
+
+[[generated]]
+id = "dFrDZNvRo-hGvJiHmfCzq"
+uri = "file://artifacts/bookstore/public/covers/salt-and-starlight.png"
+type = "image"
+title = "salt-and-starlight"
+
+[[generated]]
+id = "c4X1j31t_qGp0LbiThYCK"
+uri = "file://artifacts/bookstore/public/covers/the-quiet-garden.png"
+type = "image"
+title = "the-quiet-garden"
+
+[[generated]]
+id = "wqKnxjCuOwFbZINaJ-Ete"
+uri = "file://artifacts/bookstore/public/covers/iron-and-ember.png"
+type = "image"
+title = "iron-and-ember"
+
+[[generated]]
+id = "6k5NnbfnxTM3ddzAeeQBG"
+uri = "file://artifacts/bookstore/public/covers/letters-from-lyon.png"
+type = "image"
+title = "letters-from-lyon"
+
+[[generated]]
+id = "ZCGM1w5qc8iC4OO6KW5PW"
+uri = "file://artifacts/bookstore/public/covers/the-clockmakers-daughter.png"
+type = "image"
+title = "the-clockmakers-daughter"
+
+[[generated]]
+id = "eEHZ2Odk_6D9MhXp0LfAZ"
+uri = "file://artifacts/bookstore/public/covers/north-of-nowhere.png"
+type = "image"
+title = "north-of-nowhere"
+
+[[generated]]
+id = "qqnxfZiGcZqBZPdUkpsAM"
+uri = "file://artifacts/bookstore/public/covers/the-weight-of-water.png"
+type = "image"
+title = "the-weight-of-water"
+
+[[generated]]
+id = "Qyza2y9qxTUkHR0r9evkz"
+uri = "file://artifacts/bookstore/public/covers/wildflower-summer.png"
+type = "image"
+title = "wildflower-summer"
+
+[[generated]]
+id = "QrWzZcA_kqDs1mvlE3daA"
+uri = "file://artifacts/bookstore/public/covers/the-bone-orchard.png"
+type = "image"
+title = "the-bone-orchard"

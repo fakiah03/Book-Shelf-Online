@@ -3,20 +3,29 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Book Store API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: books
+    description: Book catalog operations
+  - name: cart
+    description: Shopping cart operations
+  - name: orders
+    description: Order operations
+  - name: me
+    description: Current user operations
+  - name: admin
+    description: Admin operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +33,663 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /me:
+    get:
+      operationId: getMe
+      tags: [me]
+      summary: Get current user (with role)
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+
+  /books:
+    get:
+      operationId: listBooks
+      tags: [books]
+      summary: List books in the catalog (public)
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: genre
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: featured
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Books
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+  /books/{id}:
+    get:
+      operationId: getBook
+      tags: [books]
+      summary: Get a single book by id (public)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Book
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "404":
+          description: Not found
+
+  /storefront/summary:
+    get:
+      operationId: getStorefrontSummary
+      tags: [books]
+      summary: Public storefront summary (genre counts, featured, new arrivals, bestsellers)
+      responses:
+        "200":
+          description: Storefront summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StorefrontSummary"
+
+  /cart:
+    get:
+      operationId: getCart
+      tags: [cart]
+      summary: Get current user's cart
+      responses:
+        "200":
+          description: Cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+    delete:
+      operationId: clearCart
+      tags: [cart]
+      summary: Clear current user's cart
+      responses:
+        "204":
+          description: Cleared
+  /cart/items:
+    post:
+      operationId: addCartItem
+      tags: [cart]
+      summary: Add a book to the cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddCartItemInput"
+      responses:
+        "200":
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+  /cart/items/{bookId}:
+    patch:
+      operationId: updateCartItem
+      tags: [cart]
+      summary: Update quantity of a cart line
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCartItemInput"
+      responses:
+        "200":
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+    delete:
+      operationId: removeCartItem
+      tags: [cart]
+      summary: Remove a book from the cart
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  /orders:
+    get:
+      operationId: listMyOrders
+      tags: [orders]
+      summary: List the current user's orders
+      responses:
+        "200":
+          description: Orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: checkout
+      tags: [orders]
+      summary: Convert the current cart into an order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutInput"
+      responses:
+        "201":
+          description: Created order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+  /orders/{id}:
+    get:
+      operationId: getMyOrder
+      tags: [orders]
+      summary: Get a single order belonging to the current user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /admin/books:
+    get:
+      operationId: adminListBooks
+      tags: [admin]
+      summary: Admin - list all books (any status)
+      responses:
+        "200":
+          description: Books
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+    post:
+      operationId: adminCreateBook
+      tags: [admin]
+      summary: Admin - create a book
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertBookInput"
+      responses:
+        "201":
+          description: Book
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+  /admin/books/{id}:
+    patch:
+      operationId: adminUpdateBook
+      tags: [admin]
+      summary: Admin - update a book
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertBookInput"
+      responses:
+        "200":
+          description: Book
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+    delete:
+      operationId: adminDeleteBook
+      tags: [admin]
+      summary: Admin - delete a book
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /admin/orders:
+    get:
+      operationId: adminListOrders
+      tags: [admin]
+      summary: Admin - list all orders
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/OrderStatus"
+      responses:
+        "200":
+          description: Orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+  /admin/orders/{id}/status:
+    patch:
+      operationId: adminUpdateOrderStatus
+      tags: [admin]
+      summary: Admin - update an order's status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateOrderStatusInput"
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /admin/dashboard:
+    get:
+      operationId: adminDashboard
+      tags: [admin]
+      summary: Admin - high-level dashboard stats
+      responses:
+        "200":
+          description: Dashboard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDashboard"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    UserRole:
+      type: string
+      enum: [customer, admin]
+
+    Me:
+      type: object
+      required: [signedIn]
+      properties:
+        signedIn:
+          type: boolean
+        userId:
+          type: string
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          $ref: "#/components/schemas/UserRole"
+
+    Book:
+      type: object
+      required:
+        - id
+        - title
+        - author
+        - description
+        - priceCents
+        - coverUrl
+        - genre
+        - stock
+        - featured
+        - createdAt
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        author:
+          type: string
+        description:
+          type: string
+        priceCents:
+          type: integer
+        coverUrl:
+          type: string
+        genre:
+          type: string
+        stock:
+          type: integer
+        featured:
+          type: boolean
+        rating:
+          type: number
+          nullable: true
+        publishedYear:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    UpsertBookInput:
+      type: object
+      required:
+        - title
+        - author
+        - description
+        - priceCents
+        - coverUrl
+        - genre
+        - stock
+      properties:
+        title:
+          type: string
+          minLength: 1
+        author:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        priceCents:
+          type: integer
+          minimum: 0
+        coverUrl:
+          type: string
+        genre:
+          type: string
+        stock:
+          type: integer
+          minimum: 0
+        featured:
+          type: boolean
+        rating:
+          type: number
+          nullable: true
+        publishedYear:
+          type: integer
+          nullable: true
+
+    CartItem:
+      type: object
+      required: [bookId, quantity, book, lineTotalCents]
+      properties:
+        bookId:
+          type: string
+        quantity:
+          type: integer
+        lineTotalCents:
+          type: integer
+        book:
+          $ref: "#/components/schemas/Book"
+
+    Cart:
+      type: object
+      required: [items, subtotalCents, itemCount]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartItem"
+        subtotalCents:
+          type: integer
+        itemCount:
+          type: integer
+
+    AddCartItemInput:
+      type: object
+      required: [bookId]
+      properties:
+        bookId:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+          default: 1
+
+    UpdateCartItemInput:
+      type: object
+      required: [quantity]
+      properties:
+        quantity:
+          type: integer
+          minimum: 0
+
+    OrderStatus:
+      type: string
+      enum: [pending, paid, shipped, delivered, cancelled]
+
+    OrderItem:
+      type: object
+      required: [bookId, title, author, coverUrl, quantity, unitPriceCents, lineTotalCents]
+      properties:
+        bookId:
+          type: string
+        title:
+          type: string
+        author:
+          type: string
+        coverUrl:
+          type: string
+        quantity:
+          type: integer
+        unitPriceCents:
+          type: integer
+        lineTotalCents:
+          type: integer
+
+    Order:
+      type: object
+      required:
+        - id
+        - userId
+        - status
+        - totalCents
+        - itemCount
+        - shippingName
+        - shippingAddress
+        - shippingCity
+        - shippingZip
+        - createdAt
+        - items
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        userEmail:
+          type: string
+          nullable: true
+        userName:
+          type: string
+          nullable: true
+        status:
+          $ref: "#/components/schemas/OrderStatus"
+        totalCents:
+          type: integer
+        itemCount:
+          type: integer
+        shippingName:
+          type: string
+        shippingAddress:
+          type: string
+        shippingCity:
+          type: string
+        shippingZip:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+
+    CheckoutInput:
+      type: object
+      required: [shippingName, shippingAddress, shippingCity, shippingZip]
+      properties:
+        shippingName:
+          type: string
+          minLength: 1
+        shippingAddress:
+          type: string
+          minLength: 1
+        shippingCity:
+          type: string
+          minLength: 1
+        shippingZip:
+          type: string
+          minLength: 1
+
+    UpdateOrderStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: "#/components/schemas/OrderStatus"
+
+    GenreCount:
+      type: object
+      required: [genre, count]
+      properties:
+        genre:
+          type: string
+        count:
+          type: integer
+
+    StorefrontSummary:
+      type: object
+      required: [totalBooks, totalAuthors, genres, featured, newArrivals, bestsellers]
+      properties:
+        totalBooks:
+          type: integer
+        totalAuthors:
+          type: integer
+        genres:
+          type: array
+          items:
+            $ref: "#/components/schemas/GenreCount"
+        featured:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
+        newArrivals:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
+        bestsellers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
+
+    OrderStatusCount:
+      type: object
+      required: [status, count]
+      properties:
+        status:
+          $ref: "#/components/schemas/OrderStatus"
+        count:
+          type: integer
+
+    AdminDashboard:
+      type: object
+      required:
+        - totalBooks
+        - totalOrders
+        - totalCustomers
+        - revenueCents
+        - lowStock
+        - ordersByStatus
+        - recentOrders
+        - topBooks
+      properties:
+        totalBooks:
+          type: integer
+        totalOrders:
+          type: integer
+        totalCustomers:
+          type: integer
+        revenueCents:
+          type: integer
+        lowStock:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
+        ordersByStatus:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderStatusCount"
+        recentOrders:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+        topBooks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
